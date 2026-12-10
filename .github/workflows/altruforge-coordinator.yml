@@ -1,4 +1,4 @@
-name: Altruforge task coordination
+name: Altruforge task coordination integration
 
 on:
   issue_comment:
@@ -17,10 +17,34 @@ concurrency:
 
 jobs:
   coordinator:
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       issues: write
       pull-requests: read
-    uses: Lephiziel/altruforge/.github/workflows/lease-coordinator.yml@54a02efb2a1be8c00f71dfb41d443c29771082d3
-    with:
-      integration_sha: 54a02efb2a1be8c00f71dfb41d443c29771082d3
+    steps:
+      - name: Check out target policy at the event base without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: project
+          persist-credentials: false
+      - name: Check out reviewed coordinator source without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Lephiziel/altruforge
+          ref: 54a02efb2a1be8c00f71dfb41d443c29771082d3
+          path: altruforge
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: altruforge/go.mod
+          cache: false
+      - name: Process trusted GitHub event
+        working-directory: altruforge
+        env:
+          ALTRUFORGE_TOKEN: ${{ github.token }}
+          ALTRUFORGE_PROJECT_DIR: ${{ github.workspace }}/project
+        run: go run ./cmd/altruforge coordinator
