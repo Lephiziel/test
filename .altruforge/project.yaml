@@ -1,0 +1,49 @@
+schema_version: '0.1'
+enabled: true
+project:
+  repository: SkinyFlash/test
+  default_branch: main
+tasks:
+  source: github_issues
+  required_labels:
+    - agent-ready
+  excluded_labels:
+    - security
+  selection: agent_ranked
+  max_active_leases: 1
+  max_open_pull_requests: 1
+instructions:
+  - README.md
+  - .altruforge/instructions.md
+policy:
+  allowed_paths:
+    - README.md
+  denied_paths:
+    - .github/**
+    - .altruforge/**
+agent:
+  backend: codex
+  independent_review: true
+execution:
+  backend: docker
+  image: docker.io/library/golang:1.27
+  platform: linux/amd64
+  network:
+    mode: allowlist
+    allow_hosts:
+      - proxy.golang.org
+      - sum.golang.org
+  cpus: 2
+  memory_mb: 2048
+checks:
+  - id: fixture-check
+    argv: [go, version]
+    timeout_seconds: 30
+    required: true
+limits:
+  max_duration_seconds: 1800
+  max_attempts: 2
+publication:
+  draft: true
+  auto_merge: false
+  branch_prefix: altruforge/
