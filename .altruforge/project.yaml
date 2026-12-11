@@ -11,7 +11,7 @@ tasks:
     - security
   selection: agent_ranked
   max_active_leases: 1
-  max_open_pull_requests: 1
+  max_open_pull_requests: 2
 instructions:
   - README.md
   - .altruforge/instructions.md
